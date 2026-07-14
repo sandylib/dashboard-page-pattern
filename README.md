@@ -1,17 +1,21 @@
 # Dashboard Page Pattern
 
-A runnable Next.js demo showing a **CLI-ready management page pattern** for dashboard applications. Every management page follows the same folder structure, making it possible to scaffold new pages with a single command.
+A runnable Next.js demo and publishable CLI source for a **CLI-ready management page pattern**. Every management page follows the same folder structure, making it possible to scaffold new pages with a single command.
 
 **GitHub:** [github.com/sandylib/dashboard-page-pattern](https://github.com/sandylib/dashboard-page-pattern)
 
-![Orders demo](assets/orders-demo.gif)
+**npm package:** `@sandylib27/dashboard-page-cli`
+
+**CLI command:** `dashboard-page`
+
+![Orders demo](https://raw.githubusercontent.com/sandylib/dashboard-page-pattern/main/assets/orders-demo.gif)
 
 **Related:**
-- [Medium Article: CLI-Ready Management Page Pattern](article.md)
+- [Medium Article: CLI-Ready Management Page Pattern](https://github.com/sandylib/dashboard-page-pattern/blob/main/article.md)
 - [@sandylib27/react-ag-datatable](https://www.npmjs.com/package/@sandylib27/react-ag-datatable) -- the DataTable library used in this demo
 - [feature-based-frontend](https://github.com/sandylib/feature-based-frontend) -- the architecture skill this pattern follows
 
-## Quick Start
+## Demo Quick Start
 
 ```bash
 git clone https://github.com/sandylib/dashboard-page-pattern.git
@@ -109,10 +113,42 @@ features/dashboard/ui/<domain>/
 
 ## CLI Generator
 
+This repo is also the source for the publishable CLI package:
+
+```bash
+npx @sandylib27/dashboard-page-cli customers
+```
+
+After a global install:
+
+```bash
+npm install -g @sandylib27/dashboard-page-cli
+dashboard-page customers
+```
+
+### Target app requirements
+
+Run the CLI from the root of a feature-based Next.js app with:
+
+- Next.js App Router
+- TypeScript path alias `@/*`
+- `@sandylib27/react-ag-datatable`
+- `lucide-react`
+- `app/`
+- `domains/`
+- `features/dashboard/ui/layout/nav-items.ts`
+- `core/constants/query-keys.ts`
+
 Scaffold a new management page with one command:
 
 ```bash
 npm run gen:dash-page -- <domain-name>
+```
+
+Or, after publish:
+
+```bash
+npx @sandylib27/dashboard-page-cli <domain-name>
 ```
 
 ### Example
@@ -142,6 +178,8 @@ Creates 6 files and appends to 2 existing files:
 ```bash
 npm run gen:dash-page -- customers --dry-run   # Preview without writing
 npm run gen:dash-page -- customers --force      # Overwrite existing
+npx @sandylib27/dashboard-page-cli customers --dry-run
+npx @sandylib27/dashboard-page-cli customers --force
 ```
 
 ### After generating
@@ -150,6 +188,24 @@ npm run gen:dash-page -- customers --force      # Overwrite existing
 2. Customise column definitions for your data shape
 3. Register the sidebar icon in `SidebarIcon.tsx`
 4. Verify: `npx tsc --noEmit`
+
+## Publishing
+
+Publishing is manual. This repo is configured so the npm package only includes the CLI script, README, LICENSE, and package metadata.
+
+Preview the package contents:
+
+```bash
+npm pack --dry-run
+```
+
+Publish publicly:
+
+```bash
+npm publish --access public
+```
+
+Scoped npm packages are private by default, so `--access public` is required for the first publish.
 
 ## Tech Stack
 

@@ -4,20 +4,18 @@
  * Dashboard Management Page Generator
  *
  * Scaffolds a complete dashboard management page following the
- * CLI-ready pattern (hooks/, table/, __tests__/).
+ * CLI-ready pattern (management component, hooks/, table/).
  *
  * Usage:
+ *   dashboard-page <domain-name>
  *   npm run gen:dash-page -- <domain-name>
- *   npm run gen:dash-page -- <domain-name> --dry-run
- *   npm run gen:dash-page -- <domain-name> --force
+ *   node scripts/gen-dash-page.mjs <domain-name> --dry-run
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = process.cwd();
 
 const c = {
   green: (s) => `\x1b[32m${s}\x1b[0m`,
@@ -36,6 +34,7 @@ const flags = new Set(args.filter((a) => a.startsWith('--')));
 const positional = args.filter((a) => !a.startsWith('--'));
 const DRY_RUN = flags.has('--dry-run');
 const FORCE = flags.has('--force');
+const HELP = flags.has('--help') || flags.has('-h');
 const domainInput = positional[0];
 
 const RESERVED = new Set([
@@ -48,25 +47,32 @@ function fail(msg) {
   process.exit(1);
 }
 
-if (!domainInput) {
+function usage() {
   console.log(`
 ${c.bold('Dashboard Management Page Generator')}
 
 ${c.cyan('Usage:')}
+  dashboard-page <domain-name>
+  dashboard-page <domain-name> --dry-run
+  dashboard-page <domain-name> --force
   npm run gen:dash-page -- <domain-name>
-  npm run gen:dash-page -- <domain-name> --dry-run
-  npm run gen:dash-page -- <domain-name> --force
+  node scripts/gen-dash-page.mjs <domain-name> --dry-run
 
 ${c.cyan('Examples:')}
-  npm run gen:dash-page -- products
-  npm run gen:dash-page -- media-assets
-  npm run gen:dash-page -- products --dry-run
+  dashboard-page products
+  dashboard-page media-assets
+  dashboard-page products --dry-run
 
 ${c.cyan('Options:')}
   --dry-run   Preview files without writing
   --force     Overwrite existing files
+  --help      Show this help message
 `);
-  process.exit(0);
+}
+
+if (HELP || !domainInput) {
+  usage();
+  process.exit(HELP ? 0 : 1);
 }
 
 if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(domainInput)) {
@@ -103,6 +109,7 @@ const DomainSingular = Domain.endsWith('s') ? Domain.slice(0, -1) : Domain;
 const domainHumanLower = domainHuman.toLowerCase();
 
 console.log(`\n${c.bold('Dashboard Management Page Generator')}`);
+console.log(`${c.dim('Project:')} ${ROOT}`);
 console.log(`${c.dim('Domain:')} ${domain}`);
 console.log(`${c.dim('Pascal:')} ${Domain}  ${c.dim('Camel:')} ${domainCamel}  ${c.dim('Upper:')} ${DOMAIN}`);
 console.log(`${c.dim('Human:')}  ${domainHuman}  ${c.dim('Singular:')} ${DomainSingular}`);
@@ -114,6 +121,16 @@ if (DRY_RUN) console.log(`\n${c.yellow('DRY RUN')} — no files will be written.
 const featureDir = path.join(ROOT, 'features', 'dashboard', 'ui', domain);
 const routeDir = path.join(ROOT, 'app', domain);
 const domainDir = path.join(ROOT, 'domains', domain);
+
+function relativeToRoot(filePath) {
+  return path.relative(ROOT, filePath);
+}
+
+function ensureTargetFile(filePath, description) {
+  if (!fs.existsSync(filePath)) {
+    fail(`Missing ${description}: ${relativeToRoot(filePath)}\nRun this command from a compatible feature-based Next.js app root.`);
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Templates
@@ -226,7 +243,8 @@ export function use${DomainSingular}Columns({ onEdit, onDelete }: Use${DomainSin
 
 const actionsMenuTpl = `'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import type { ${Domain}Dto } from '@/domains/${domain}';
 
@@ -236,36 +254,64 @@ interface ${DomainSingular}ActionsMenuProps {
   onDelete: (row: ${Domain}Dto) => void;
 }
 
+interface MenuPosition {
+  top: number;
+  left: number;
+}
+
 export function ${DomainSingular}ActionsMenu({ row, onEdit, onDelete }: ${DomainSingular}ActionsMenuProps) {
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<MenuPosition | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+    if (!open) return;
+
+    const updatePosition = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      setPosition({
+        top: rect.bottom + 4,
+        left: Math.min(rect.right - 144, window.innerWidth - 152),
+      });
     };
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        triggerRef.current?.contains(target) ||
+        menuRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+
+    updatePosition();
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
 
-  return (
-    <div
-      ref={ref}
-      className="relative flex h-full items-center justify-end"
-      onClick={(e) => e.stopPropagation()}
-      onMouseDown={(e) => e.stopPropagation()}
-    >
-      <button
-        onClick={() => setOpen(!open)}
-        className="rounded p-1 text-muted transition-colors hover:bg-surface-hover hover:text-foreground"
-      >
-        <MoreHorizontal size={16} />
-      </button>
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open]);
 
-      {open && (
-        <div className="absolute right-0 top-full z-10 mt-1 w-36 rounded-lg border border-border bg-background py-1 shadow-lg">
+  const handleToggle = () => {
+    setOpen((current) => !current);
+  };
+
+  const menu = open && position
+    ? createPortal(
+        <div
+          ref={menuRef}
+          className="fixed z-50 w-36 rounded-lg border border-border bg-background py-1 shadow-lg"
+          style={{ top: position.top, left: position.left }}
+        >
           <button
             onClick={() => { onEdit(row); setOpen(false); }}
             className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-surface-hover"
@@ -280,8 +326,25 @@ export function ${DomainSingular}ActionsMenu({ row, onEdit, onDelete }: ${Domain
             <Trash2 size={14} />
             Delete
           </button>
-        </div>
-      )}
+        </div>,
+        document.body,
+      )
+    : null;
+
+  return (
+    <div
+      className="flex h-full items-center justify-end"
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+      <button
+        ref={triggerRef}
+        onClick={handleToggle}
+        className="rounded p-1 text-muted transition-colors hover:bg-surface-hover hover:text-foreground"
+      >
+        <MoreHorizontal size={16} />
+      </button>
+      {menu}
     </div>
   );
 }
@@ -344,7 +407,7 @@ const filesToCreate = [
 ];
 
 if (fs.existsSync(featureDir) && !FORCE) {
-  fail(`Feature folder already exists: ${path.relative(ROOT, featureDir)}\nUse --force to overwrite.`);
+  fail(`Feature folder already exists: ${relativeToRoot(featureDir)}\nUse --force to overwrite.`);
 }
 
 // ---------------------------------------------------------------------------
@@ -352,6 +415,9 @@ if (fs.existsSync(featureDir) && !FORCE) {
 // ---------------------------------------------------------------------------
 const NAV_ITEMS_PATH = path.join(ROOT, 'features', 'dashboard', 'ui', 'layout', 'nav-items.ts');
 const QUERY_KEYS_PATH = path.join(ROOT, 'core', 'constants', 'query-keys.ts');
+
+ensureTargetFile(NAV_ITEMS_PATH, 'sidebar nav file');
+ensureTargetFile(QUERY_KEYS_PATH, 'query keys file');
 
 function appendToNavItems() {
   const content = fs.readFileSync(NAV_ITEMS_PATH, 'utf-8');
@@ -365,6 +431,11 @@ function appendToNavItems() {
     /(export const NAV_ITEMS: NavItem\[\] = \[[\s\S]*?)(^\];)/m,
     `$1${newEntry}\n$2`,
   );
+
+  if (updated === content) {
+    fail(`Could not append nav item. Expected "export const NAV_ITEMS: NavItem[] = [...]" in ${relativeToRoot(NAV_ITEMS_PATH)}.`);
+  }
+
   return { content: updated };
 }
 
@@ -380,6 +451,11 @@ function appendToQueryKeys() {
     /^(\} as const;)/m,
     `${newKey}\n$1`,
   );
+
+  if (updated === content) {
+    fail(`Could not append query key. Expected "} as const;" in ${relativeToRoot(QUERY_KEYS_PATH)}.`);
+  }
+
   return { content: updated };
 }
 
@@ -392,7 +468,7 @@ const skipped = [];
 
 for (const file of filesToCreate) {
   const fullPath = path.join(file.dir, file.rel);
-  const relPath = path.relative(ROOT, fullPath);
+  const relPath = relativeToRoot(fullPath);
 
   if (fs.existsSync(fullPath) && !FORCE) {
     skipped.push({ path: relPath, reason: 'exists' });
@@ -414,7 +490,7 @@ const appendOps = [
 ];
 
 for (const op of appendOps) {
-  const relPath = path.relative(ROOT, op.path);
+  const relPath = relativeToRoot(op.path);
   const result = op.fn();
 
   if (result.skipped) {

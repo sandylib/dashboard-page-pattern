@@ -1,6 +1,38 @@
 {
-  "name": "dashboard-page-pattern",
+  "name": "@sandylib27/dashboard-page-cli",
   "version": "0.1.0",
+  "description": "CLI generator for feature-based Next.js dashboard management pages.",
+  "type": "module",
+  "bin": {
+    "dashboard-page": "./scripts/gen-dash-page.mjs"
+  },
+  "files": [
+    "scripts/gen-dash-page.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "nextjs",
+    "react",
+    "dashboard",
+    "cli",
+    "generator",
+    "feature-based",
+    "datatable"
+  ],
+  "author": "Sandy Zhang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sandylib/dashboard-page-pattern.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sandylib/dashboard-page-pattern/issues"
+  },
+  "homepage": "https://github.com/sandylib/dashboard-page-pattern#readme",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -8,22 +40,21 @@
     "lint": "eslint",
     "gen:dash-page": "node scripts/gen-dash-page.mjs"
   },
-  "dependencies": {
-    "@sandylib27/react-ag-datatable": "^0.2.2",
-    "ag-grid-community": "^36.0.0",
-    "ag-grid-react": "^36.0.0",
-    "lucide-react": "^1.24.0",
-    "next": "16.2.10",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@sandylib27/react-ag-datatable": "^0.2.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "ag-grid-community": "^36.0.0",
+    "ag-grid-react": "^36.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
+    "lucide-react": "^1.24.0",
+    "next": "16.2.10",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
