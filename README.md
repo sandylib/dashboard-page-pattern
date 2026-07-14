@@ -2,6 +2,10 @@
 
 A runnable Next.js demo showing a **CLI-ready management page pattern** for dashboard applications. Every management page follows the same folder structure, making it possible to scaffold new pages with a single command.
 
+**GitHub:** [github.com/sandylib/dashboard-page-pattern](https://github.com/sandylib/dashboard-page-pattern)
+
+![Orders demo](assets/orders-demo.gif)
+
 **Related:**
 - [Medium Article: CLI-Ready Management Page Pattern](article.md)
 - [@sandylib27/react-ag-datatable](https://www.npmjs.com/package/@sandylib27/react-ag-datatable) -- the DataTable library used in this demo
@@ -149,7 +153,7 @@ npm run gen:dash-page -- customers --force      # Overwrite existing
 
 ## Tech Stack
 
-- [Next.js 15](https://nextjs.org/) -- App Router
+- [Next.js 16](https://nextjs.org/) -- App Router
 - [React 19](https://react.dev/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [Tailwind CSS v4](https://tailwindcss.com/)
