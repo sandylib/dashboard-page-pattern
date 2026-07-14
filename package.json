@@ -1,14 +1,18 @@
 {
   "name": "dashboard-page-pattern",
   "version": "0.1.0",
-  "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "gen:dash-page": "node scripts/gen-dash-page.mjs"
   },
   "dependencies": {
+    "@sandylib27/react-ag-datatable": "^0.2.2",
+    "ag-grid-community": "^36.0.0",
+    "ag-grid-react": "^36.0.0",
+    "lucide-react": "^1.24.0",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4"
